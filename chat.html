@@ -44,15 +44,21 @@ function add(who,text,me,sys){
     d.append(w,b);}
   msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
 }
-const client=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'mu-'+Math.random().toString(16).slice(2,10)});
-client.on('connect',()=>{statusEl.textContent='已连接';client.subscribe(TOPIC);});
-client.on('reconnect',()=>statusEl.textContent='重连中…');
-client.on('message',(t,payload)=>{
-  try{const m=JSON.parse(payload.toString());
-    if(m.sys)add('',m.text,false,true);
-    else if(m.name!==myName)add(m.name,m.text,false);
-  }catch(e){}
-});
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+let bi=0,client;
+function connectBroker(){
+  client=mqtt.connect(BROKERS[bi%BROKERS.length],{clientId:'mu-'+Math.random().toString(16).slice(2,10),connectTimeout:6000,reconnectPeriod:0});
+  client.on('connect',()=>{statusEl.textContent='已连接';client.subscribe(TOPIC);});
+  client.on('error',()=>{bi++;try{client.end(true)}catch(e){} setTimeout(connectBroker,800);});
+  client.on('message',(t,payload)=>{
+    try{const m=JSON.parse(payload.toString());
+      if(m.sys)add('',m.text,false,true);
+      else if(m.name!==myName)add(m.name,m.text,false);
+    }catch(e){}
+  });
+}
+connectBroker();
+
 function enter(){
   const n=document.getElementById('name').value.trim();
   if(!n)return;
