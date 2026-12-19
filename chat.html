@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>沐 · 聊天室</title>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0e1116;color:#eef1f5;height:100dvh;display:flex;flex-direction:column}
+header{padding:18px 20px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:baseline}
+header h1{font-size:20px;letter-spacing:.2em}
+header span{font-size:13px;color:#8b96a5}
+#msgs{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:78%}
+.msg .who{font-size:12px;color:#8b96a5;margin:0 4px 4px}
+.msg .bubble{background:#1c232e;padding:11px 15px;border-radius:18px;border-bottom-left-radius:6px;line-height:1.55;word-break:break-word}
+.msg.me{align-self:flex-end}
+.msg.me .who{text-align:right}
+.msg.me .bubble{background:#2f6fed;border-radius:18px;border-bottom-right-radius:6px}
+.sys{align-self:center;font-size:12px;color:#66707e}
+form{display:flex;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08)}
+input{flex:1;background:#1c232e;border:0;border-radius:99px;color:#fff;padding:13px 18px;font-size:16px;outline:none}
+button{background:#2f6fed;border:0;color:#fff;border-radius:99px;padding:0 24px;font-size:16px;font-weight:600}
+#join{position:fixed;inset:0;background:rgba(8,10,14,.92);display:flex;align-items:center;justify-content:center;z-index:9}
+#join .card{width:min(88vw,340px);text-align:center}
+#join h2{letter-spacing:.3em;margin-bottom:8px}
+#join p{color:#8b96a5;font-size:14px;margin-bottom:22px}
+#join input{width:100%;text-align:center;margin-bottom:14px}
+#join button{width:100%;padding:14px}
+</style></head><body>
+<header><h1>沐 · 聊天室</h1><span id="status">连接中…</span></header>
+<div id="msgs"></div>
+<form id="form"><input id="text" placeholder="说点什么…" autocomplete="off"><button>发送</button></form>
+<div id="join"><div class="card"><h2>沐</h2><p>我们都在用力的活着</p>
+<input id="name" placeholder="你的名字" maxlength="12"><button id="enter">进入聊天室</button></div></div>
+<script>
+const TOPIC='mu-chat-room-llh5367-2026';
+let myName=localStorage.getItem('mu-chat-name')||'';
+const msgs=document.getElementById('msgs'),statusEl=document.getElementById('status');
+function add(who,text,me,sys){
+  const d=document.createElement('div');
+  if(sys){d.className='sys';d.textContent=text;}
+  else{d.className='msg'+(me?' me':'');
+    const w=document.createElement('div');w.className='who';w.textContent=who;
+    const b=document.createElement('div');b.className='bubble';b.textContent=text;
+    d.append(w,b);}
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+const client=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'mu-'+Math.random().toString(16).slice(2,10)});
+client.on('connect',()=>{statusEl.textContent='已连接';client.subscribe(TOPIC);});
+client.on('reconnect',()=>statusEl.textContent='重连中…');
+client.on('message',(t,payload)=>{
+  try{const m=JSON.parse(payload.toString());
+    if(m.sys)add('',m.text,false,true);
+    else if(m.name!==myName)add(m.name,m.text,false);
+  }catch(e){}
+});
+function enter(){
+  const n=document.getElementById('name').value.trim();
+  if(!n)return;
+  myName=n;localStorage.setItem('mu-chat-name',n);
+  document.getElementById('join').style.display='none';
+  client.publish(TOPIC,JSON.stringify({sys:true,text:n+' 进来了'}));
+  document.getElementById('text').focus();
+}
+document.getElementById('name').value=myName;
+document.getElementById('enter').onclick=enter;
+document.getElementById('name').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const input=document.getElementById('text'),text=input.value.trim();
+  if(!text||!myName)return;
+  client.publish(TOPIC,JSON.stringify({name:myName,text}));
+  add(myName,text,true);
+  input.value='';
+});
+</script></body></html>
