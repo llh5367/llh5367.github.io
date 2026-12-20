@@ -21,7 +21,7 @@ body{background:radial-gradient(120% 90% at 50% 0%,#12325e 0%,#081a36 45%,#030b1
 <div class="top"><h1>Merry Christmas</h1><div class="line"></div><div class="for" id="forName"></div></div>
 <div class="bottom">
 <div class="hint">拖动旋转 · 点一下树顶的星</div>
-<div class="make"><input id="nameInput" placeholder="写上他的名字" maxlength="10"><button id="makeBtn">为他做一棵</button></div>
+
 </div>
 <div id="toast">专属链接已复制</div>
 <script>
@@ -31,7 +31,7 @@ document.getElementById('forName').textContent=toName?('给 '+toName):'';
 document.title=toName?('Merry Christmas, '+toName):'Merry Christmas';
 const cv=document.getElementById('scene'),ctx=cv.getContext('2d');
 let W,H,DPR;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=document.documentElement.clientWidth;H=document.documentElement.clientHeight;cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
 resize();addEventListener('resize',resize);
 // seed from name so every person's tree is unique
 function hash(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -71,11 +71,12 @@ function project(p,cx,topY,treeH,maxR){
   return{x,y,depth};
 }
 function draw(now){
+  if(document.documentElement.clientWidth!==W||document.documentElement.clientHeight!==H)resize();
   ctx.clearRect(0,0,W,H);
   if(!dragging){rot+=vel;vel+=(0.0035-vel)*0.02;}
   zoom+=(zoomT-zoom)*0.08;
   burst*=0.965;
-  const cx=W/2,topY=H*0.30,treeH=H*0.46*zoom,maxR=Math.min(W*0.40,300)*zoom;
+  const cx=W/2,topY=H*0.29,treeH=H*0.44*zoom,maxR=Math.min(W*0.36,260)*zoom;
   // snow
   ctx.fillStyle='rgba(220,238,255,.8)';
   for(const s of snow){
@@ -134,12 +135,4 @@ function draw(now){
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
-document.getElementById('makeBtn').onclick=async()=>{
-  const n=document.getElementById('nameInput').value.trim();
-  if(!n)return;
-  const url=location.origin+location.pathname+'?to='+encodeURIComponent(n);
-  try{await navigator.clipboard.writeText(url)}catch(e){}
-  const t=document.getElementById('toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600);
-  setTimeout(()=>location.href=url,700);
-};
 </script></body></html>
