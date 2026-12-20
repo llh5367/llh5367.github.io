@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>圣诞快乐 · 鲁婧瑶</title>
+<meta name="claude:search" content="全屏粒子圣诞树动画：礼物盒里飞出一束光，绕着螺旋飞行后散成粉色粒子，再聚拢成一棵闪烁的圣诞树，缠上光带，顶端是爱心，随后写出 Merry Christmas 和一封信。左侧有打字机效果的代码面板，底部有圣诞节倒计时。点击页面可重新播放。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050408;--pink:#ffb3d3;--ice:#fff0f6;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--cn:"Ma Shan Zheng","STKaiti","KaiTi",serif;box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ice);overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manipulation}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#code{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:calc(16px + env(safe-area-inset-top,0px));font:11px/17px var(--mono);color:#ece6f0;pointer-events:none;min-width:190px}
+#code h6{font:600 11px var(--mono);margin:0 0 7px;padding-bottom:7px;border-bottom:1px solid #ffffff1c;color:#fff}
+.ln{height:17px;white-space:pre}.ln i{display:inline-block;width:22px;color:#ffffff45;font-style:normal;font-size:9px}
+.k{color:#f48fc1}.f{color:#8fc4ff}.s{color:#ffc58f}.m{color:#7f8c84}
+.cur{display:inline-block;width:6px;height:12px;background:var(--pink);vertical-align:-2px;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+#txt{position:fixed;right:7vw;top:13vh;width:min(31vw,400px);font-family:var(--cn)}
+#merry{margin:0;font:400 clamp(40px,5.4vw,70px)/1.1 "Pinyon Script","Snell Roundhand",cursive;color:#fff;white-space:nowrap;clip-path:inset(0 100% 0 0);text-shadow:0 0 18px #ff8fc455}
+#to{display:flex;align-items:center;gap:.4em;margin-top:.7em;font-size:clamp(18px,1.9vw,26px);opacity:0}
+#nm{display:inline-block;width:3.3em;height:1.35em;font:clamp(34px,4.4vw,56px)/1.2 var(--cn);color:transparent}
+#lt{margin-top:.5em}
+#lt p{margin:0;min-height:1.9em;font-size:clamp(14px,1.45vw,19px);line-height:1.9;letter-spacing:.1em;color:#fff6fa}
+#cd{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));text-align:center;font:clamp(14px,1.3vw,17px) var(--cn);letter-spacing:.12em;color:#ffd9e8cc;pointer-events:none}
+#cd b{font:600 1.35em/1 var(--mono);letter-spacing:0;color:var(--pink);font-variant-numeric:tabular-nums;margin:0 .1em}
+@media (max-aspect-ratio:1/1){
+#code{font-size:9.5px;min-width:150px}
+#txt{left:0;right:0;top:55vh;width:auto;padding:0 6vw;text-align:center}
+#merry{font-size:clamp(40px,12vw,60px)}
+#to{justify-content:center;margin-top:.4em}
+#nm{font-size:clamp(30px,9vw,44px)}
+#lt p{font-size:clamp(14px,3.8vw,17px);line-height:1.75}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="code" aria-hidden="true"><h6>noel.js</h6></div>
+<div id="txt">
+  <h1 id="merry">Merry Christmas</h1>
+  <div id="to" aria-label="TO：鲁婧瑶"><span aria-hidden="true">TO:</span><span id="nm" aria-hidden="true">鲁婧瑶</span></div>
+  <div id="lt"><p></p><p></p><p></p><p></p><p></p></div>
+</div>
+<div id="cd"></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),cv=$('#c'),g=cv.getContext('2d');
+const R=Math.random,TAU=Math.PI*2,sn=Math.sin,cs=Math.cos;
+const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,eo=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(2-2*x,3)/2};
+const T={o0:.05,o1:2.45,sc:2.5,ga:3.6,rb:7.8,ht:9.8,mc:11,nm:12.5,end:18.3,len:18.9};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,D,cx,gy,Ht,Rb,port,N,M,tx,ty,tz,sx,sz,dl,cc,zs,ph,rx,ry,rz,rp,NP=[];
+const HP=[],RG=[],DK=[],SNW=[],sp=[],trail=[];
+for(let i=0;i<1400;i++){const a=R()*TAU,s=Math.sqrt(R());HP.push({x:16*Math.pow(sn(a),3)/17*s,y:(13*cs(a)-5*cs(2*a)-2*cs(3*a)-cs(4*a))/17*s,ph:R()*TAU,c:R()<.5?1:2})}
+for(let i=0;i<800;i++)RG.push({a:R()*TAU,u:i&1,c:R()<.5?1:2});
+for(let i=0;i<3600;i++)DK.push({a:R()*TAU,r:.25+R()*1.9,ph:R()*TAU});
+const BK=[];for(let i=0;i<28;i++)BK.push({x:R(),y:R(),r:50+R()*130,a:.06+R()*.1,p:R()*TAU});
+const kf=(a,t)=>{for(let i=1;i<a.length;i++)if(t<=a[i][0]){const p=a[i-1],q=a[i],k=cl((t-p[0])/(q[0]-p[0])),s=k*k*(3-2*k);return p[1]+(q[1]-p[1])*s}return a[a.length-1][1]};
+const ZK=[[0,.62],[2.4,.8],[5,.95],[9.2,1.7],[12.6,1],[18.9,.92]],FK=[[0,.15],[2.4,.3],[5,.45],[8.2,.6],[9.6,1.05],[11.5,.8],[12.6,.45],[18.9,.45]],flush=()=>{g.globalAlpha=1;P.forEach((p,k)=>{g.fillStyle=FS[k];g.fill(p)})};
+for(let i=0;i<700;i++)SNW.push({x:R(),y:R(),v:8+R()*22,ph:R()*TAU,s:R()<.15?1.8:1})
+/* palette buckets: 3 colours x 5 brightness levels */
+const FS=[];['255,140,195','255,205,228','255,250,252'].forEach(c=>[.22,.42,.62,.82,1].forEach(a=>FS.push(`rgba(${c},${a})`)));
+let P;const dot=(c,a,x,y,s)=>{if(a<.07)return;P[c*5+Math.min(4,a*5|0)].rect(x,y,s,s)};
+/* soft glow sprite */
+const gs=document.createElement('canvas');gs.width=gs.height=128;{const q=gs.getContext('2d'),r=q.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,190,225,.75)');r.addColorStop(.5,'rgba(255,120,185,.22)');r.addColorStop(1,'rgba(255,100,170,0)');q.fillStyle=r;q.fillRect(0,0,128,128)}
+const glow=(x,y,w,h,a)=>{if(a<=.01)return;g.globalAlpha=Math.min(1,a);g.drawImage(gs,x-w/2,y-h/2,w,h)};
+const rTree=h=>{const p=(h*8)%1;return Rb*Math.pow(1-h,.95)*(.58+.42*(1-p))};
+
+function build(){
+  N=cl(W*H/30|0,16000,36000);M=Math.min(14000,N*.4|0);
+  [tx,ty,tz,sx,sz,dl,cc,zs,ph]=Array.from({length:9},()=>new Float32Array(N));
+  for(let i=0;i<N;i++){
+    const h=Math.min(.995,1-Math.sqrt(R())),p=(h*8)%1,a=R()*TAU,full=Rb*Math.pow(1-h,.95),f=1-.55*Math.pow(R(),2.2),lobe=.82+.18*Math.pow(sn(a*7+h*40),2);let r=full*(.58+.42*(1-p))*f*lobe;
+    if(p<.3&&R()<.5)r*=1+R()*.18;
+    const q=Math.pow(R(),.6)*Rb*2.3,b=R()*TAU;
+    tx[i]=cs(a)*r;tz[i]=sn(a)*r;ty[i]=h*Ht-Ht*.04*Math.pow(r/(full+1),2);sx[i]=cs(b)*q;sz[i]=sn(b)*q;
+    dl[i]=R()*.35+h*.25;cc[i]=R()<.3?0:R()<.65?1:2;zs[i]=R()<.1?1.9:1.05;ph[i]=R()*TAU;
+  }
+  [rx,ry,rz,rp]=Array.from({length:4},()=>new Float32Array(M));
+  for(let i=0;i<M;i++){const u=R(),h=u*.96+.02,a=u*6.2*TAU,r=Rb*Math.pow(1-h,.95)*.92+(R()-.5)*Rb*(R()<.6?.035:.11);rx[i]=cs(a)*r;rz[i]=sn(a)*r;ry[i]=h*Ht+(R()-.5)*Ht*.014;rp[i]=u}
+}
+function buildName(){
+  const nm=$('#nm'),r=nm.getBoundingClientRect(),fz=parseFloat(getComputedStyle(nm).fontSize);
+  if(!r.width)return;
+  const o=document.createElement('canvas');o.width=Math.ceil(r.width);o.height=Math.ceil(r.height);
+  const q=o.getContext('2d');q.font=`${fz}px "Ma Shan Zheng","STKaiti","KaiTi",serif`;q.textBaseline='middle';q.fillStyle='#fff';q.fillText('鲁婧瑶',fz*.08,o.height/2);
+  const d=q.getImageData(0,0,o.width,o.height).data,st=fz>40?1.7:1.4;NP=[];
+  for(let y=0;y<o.height;y+=st)for(let x=0;x<o.width;x+=st)if(d[((y|0)*o.width+(x|0))*4+3]>110)
+    NP.push({x:r.left+x,y:r.top+y,sx:cx+(R()-.5)*Rb*1.4,sy:gy-R()*Ht*.8,d:R()*.9,ph:R()*TAU,vx:0,vy:0,ox:0,oy:0,c:R()<.5?1:2,w:(R()-.5)*60});
+}
+function layout(){
+  W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);
+  port=H>=W;
+  if(port){cx=W/2;gy=H*.5;Ht=Math.min(H*.4,W*1.05)}else{cx=W*.42;gy=H*.87;Ht=H*.78}
+  Rb=Ht*.36;build();buildName();
+}
+
+/* orb flight path: spiral up, then spiral down to the ground */
+function orbP(u){let h,r;
+  if(u<.55){const k=eio(u/.55);h=k;r=Rb*2*(1-.8*k)}else{const k=(u-.55)/.45;h=1-eio(k);r=Rb*.45*h}
+  r*=eo(u*5);const a=u*TAU*2.3+3.6;return[cs(a)*r,h*Ht*.98,sn(a)*r];
+}
+function gift(a){
+  const s=Math.max(14,Ht*.04),x=cx,y=gy+s*.2;g.globalAlpha=a;
+  g.fillStyle='#b8909c';g.fillRect(x-s,y-s*.8,2*s,s*1.6);
+  g.fillStyle='#d9b6c1';g.fillRect(x-s*1.1,y-s*1.1,2.2*s,s*.45);
+  g.fillStyle='#f3dde4';g.fillRect(x-s*.17,y-s*1.1,s*.34,s*1.9);
+  g.beginPath();g.ellipse(x-s*.35,y-s*1.35,s*.38,s*.24,-.5,0,TAU);g.ellipse(x+s*.35,y-s*1.35,s*.38,s*.24,.5,0,TAU);g.fill();
+}
+
+/* code panel */
+const L=[[0,'// Christmas Eve'],[.12,'const tree = new Pine();'],[.24,''],[.3,'const light = gift.open();'],[.8,'await light.spiral();'],[2.5,'const dust = light.scatter();'],[3.5,'await dust.gather();'],[4.2,''],[4.5,'tree.formFrom(dust);'],[7.2,''],[7.3,''],[7.8,'await dust.trace(ribbon);'],[9.6,'tree.tip = heart(dust);'],[10.8,'write("Merry Christmas");']];
+const hl=s=>s.replace(/(\/\/.*)/,'<span class=m>$1</span>').replace(/\b(const|await|new)\b/g,'<span class=k>$1</span>').replace(/\b(Pine|open|spiral|scatter|gather|formFrom|trace|write|heart)\b/g,'<span class=f>$1</span>').replace(/"[^"]*"/g,'<span class=s>$&</span>');
+const cd=$('#code'),rows=L.map(()=>{const d=document.createElement('div');d.className='ln';cd.appendChild(d);return d}),cache=L.map(()=>null);
+function codeUpdate(t){
+  let li=-1;L.forEach((l,i)=>{if(t>=l[0])li=i});
+  L.forEach((l,i)=>{let h='';const el=t-l[0];
+    if(el>=0){h='<i>'+(i+1)+'</i>'+hl(l[1].slice(0,Math.min(l[1].length,el*40|0)))+(i===li?'<span class=cur></span>':'')}
+    if(cache[i]!==h){cache[i]=h;rows[i].innerHTML=h}});
+}
+/* text */
+const LT=['圣诞快乐！','谢谢你一直都在，','陪我笑过，也陪我闹过。','愿你天天开心，万事顺意，','明年我们继续一起发发发。'],lp=[...document.querySelectorAll('#lt p')],lc=LT.map(()=>-1);
+const merry=$('#merry'),to=$('#to'),txt=$('#txt');
+function textUpdate(t,fade){
+  merry.style.clipPath=`inset(0 ${100-eio((t-T.mc)/1.3)*100}% 0 0)`;
+  to.style.opacity=cl((t-T.mc-1.4)/.5);
+  let c=(t-T.nm-.7)*18;
+  LT.forEach((s,i)=>{const n=cl(c,0,s.length)|0;if(n!==lc[i]){lc[i]=n;lp[i].textContent=s.slice(0,n)}c-=s.length+3});
+  txt.style.opacity=fade;cd.style.opacity=fade;
+}
+/* countdown to Christmas (visitor's local time) */
+const p2=n=>String(n).padStart(2,'0'),cdn=$('#cd');
+function tick(){
+  const n=new Date(),y=n.getFullYear();
+  if(n.getMonth()===11&&n.getDate()===25){cdn.innerHTML='<b>今天就是圣诞节</b>　圣诞快乐';return}
+  let tg=new Date(y,11,25);if(n>tg)tg=new Date(y+1,11,25);
+  const s=Math.floor((tg-n)/1000),d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0;
+  cdn.innerHTML=`距离圣诞节还有 <b>${d}</b> 天 <b>${p2(h)}</b> 时 <b>${p2(m)}</b> 分 <b>${p2(s%60)}</b> 秒`;
+}
+
+let t0=0,prev=0,last=0,mx=-999,my=-999;
+function frame(now){
+  requestAnimationFrame(frame);
+  if(!t0){t0=now;last=now}
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const t=reduced?15:((now-t0)/1000)%T.len;
+  if(t<prev){sp.length=0;trail.length=0}prev=t;
+  const fade=t>T.end?1-cl((t-T.end)/.5):1;
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.setTransform(D,0,0,D,0,0);g.fillStyle='#050408';g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='lighter';
+  P=Array.from({length:15},()=>new Path2D());
+  const form=eio((t-5)/1.3),rot=Math.max(0,t-T.ga)*.5,c=cs(rot),s=sn(rot),pj=(X,Z)=>[cx+X*c+Z*s,-X*s+Z*c];
+  const z=kf(ZK,t),fy=gy-Ht*kf(FK,t),ay=fy+(H*.5-fy)*cl((z-1)/.5),ax=cx+sn(t*.4)*W*.012;
+  g.setTransform(D*z,0,0,D*z,D*(ax-cx*z),D*(ay-fy*z));
+
+  /* ground glow */
+  glow(cx,gy,Rb*5.6,Rb*1.4,.7*form*fade);glow(cx,gy-Ht*.45,Rb*3.4,Ht*1.2,.26*form*fade);glow(cx,gy-Ht*.12,Rb*2.4,Ht*.5,.18*form*fade);glow(cx,gy-Ht*.5,Rb*6,Ht*1.8,.1*form*fade);
+  if(t<T.o0+.5)glow(cx,gy,Ht*.1,Ht*.1,(.5+.5*cl(t/.3))*fade*(1-cl((t-T.o0)/.5)));
+
+  /* orb + trail + sparkles */
+  if(t<T.o1+.2){
+    const u=cl((t-T.o0)/(T.o1-T.o0)),[X,Y,Z]=orbP(u),ox=cx+X,oy=gy-Y+Z*.3;
+    if(t<T.o1){trail.push([ox,oy]);if(trail.length>120)trail.shift();for(let k=0;k<3;k++)sp.push({x:ox,y:oy,vx:(R()-.5)*40,vy:(R()-.3)*30,l:1})}
+    else if(trail.length)trail.splice(0,3);
+    for(let i=1;i<trail.length;i++){const a=i/trail.length;g.globalAlpha=1;g.strokeStyle=`rgba(255,${200+a*50|0},${225+a*30|0},${a*.9*fade})`;g.lineWidth=.6+a*1.6;g.beginPath();g.moveTo(trail[i-1][0],trail[i-1][1]);g.lineTo(trail[i][0],trail[i][1]);g.stroke()}
+    if(t<T.o1){const f=Math.min(1,(T.o1-t)/.15)*fade;glow(ox,oy,Ht*.12,Ht*.12,f);glow(ox,oy,Ht*.7,Ht*.03,.7*f);glow(ox,oy,Ht*.04,Ht*.04,f)}
+  }
+  for(let i=sp.length-1;i>=0;i--){const q=sp[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=40*dt;q.l-=dt*.9;if(q.l<=0){sp.splice(i,1);continue}dot(2,q.l*fade,q.x,q.y,1.4)}
+
+  /* shockwave rings */
+  if(t>=T.o1&&t<T.o1+1){
+    const k=(t-T.o1),r=Rb*(.2+2.3*eo(k)),a=Math.pow(1-k,1.2)*fade;
+    glow(cx,gy,Rb*3.2*(1-k*.4),Rb*1.1,a);
+    RG.forEach(q=>{const rr=q.u?r*.8:r,x=cs(q.a+k*.5)*rr,z=sn(q.a+k*.5)*rr,y=q.u?Ht*.1:0;dot(q.c,a,cx+x,gy-y+z*.3,1.4)});
+  }
+
+  /* dust -> blob -> tree */
+  if(t>=T.sc){
+    const s0=eo(t-T.sc);
+    for(let i=0;i<N;i++){
+      let X=sx[i]*s0,Y=sn(s0*Math.PI)*Rb*.3*(.5+.5*sn(ph[i]*3)),Z=sz[i]*s0;
+      const e1=eio((t-T.ga-dl[i]*.4)/.7),e2=eio((t-T.ga-.7-dl[i])/1.1);
+      X+=(sx[i]*.28-X)*e1;Y+=(Rb*.12*Math.abs(sn(ph[i]*2))-Y)*e1;Z+=(sz[i]*.28-Z)*e1;
+      X+=(tx[i]-X)*e2;Y+=(ty[i]-Y)*e2;Z+=(tz[i]-Z)*e2;
+      const x=X*c+Z*s,z=-X*s+Z*c,dep=.62+.38*(z/Rb+1)/2,tw=.5+.5*sn(t*(2+zs[i])+ph[i]*7);
+      dot(cc[i],(.4+.7*tw)*(.5+.5*e2)*dep*fade,cx+x,gy-Y+z*.3,zs[i]);if(i%34===0&&e2>.6)glow(cx+x,gy-Y+z*.3,9+8*tw,9+8*tw,.6*tw*dep*fade*e2);if(i%19===0&&e2>.95){const k=(t*.22*(.6+ph[i]%1)+ph[i])%1;dot(2,(1-k)*.9*fade,cx+x,gy-Y-k*Ht*.28+z*.3,1.3)}
+    }
+  }
+  /* ribbon */
+  const pr=cl((t-T.rb)/1.8);
+  if(pr>0)for(let i=0;i<M;i++){if(rp[i]>pr)continue;const x=rx[i]*c+rz[i]*s,z=-rx[i]*s+rz[i]*c;const X=cx+x,Y=gy-ry[i]+z*.3,a=(.6+.4*sn(t*5+i))*fade*(.7+.3*(z/Rb+1)/2);dot(i%3?1:0,a,X,Y,1.6);if(i%4===0)dot(2,a,X,Y,1);if(i%45===0)glow(X,Y,Rb*.22,Rb*.22,.16*fade)}
+  /* heart tip */
+  const hp=eo((t-T.ht)/.8);
+  if(hp>0){const hs=Ht*.085*(.3+.7*hp)*(1+.04*sn(t*4)),hy=gy-Ht-Rb*.12;glow(cx,hy,hs*3,hs*3,.4*hp*fade);glow(cx,hy,Rb*3,Rb*.07,.55*hp*fade);glow(cx,hy,Rb*.07,Rb*3,.3*hp*fade);HP.forEach(p=>dot(p.c,hp*(.55+.45*sn(t*6+p.ph))*fade,cx+p.x*hs,hy-p.y*hs,1.4))}
+  /* base disc */
+  if(form>0)DK.forEach(q=>{const a=q.a+t*.25/q.r,r=q.r*Rb;dot(0,.75*form*(.6+.4*sn(t*2+q.ph))*fade,cx+cs(a)*r,gy+sn(a)*r*.28,1.2)});
+  /* snow */
+  flush();g.globalCompositeOperation='source-over';const giftFade=fade*(1-cl((t-5.2)/1.6));if(giftFade>0.01)gift(giftFade);g.globalCompositeOperation='lighter';g.setTransform(D,0,0,D,0,0);P=Array.from({length:15},()=>new Path2D());
+  const zf=1+Math.max(0,z-1)*.4;BK.forEach(q=>glow(W/2+(q.x*W-W/2)*zf,H/2+(q.y*H-H/2)*zf+sn(t*.3+q.p)*8,q.r*zf,q.r*zf,q.a*cl((t-4)/3)*fade));
+  const sa=cl((t-5.5)/3)*.9;
+  if(sa>0)SNW.forEach(q=>{q.y+=q.v*dt/H;if(q.y>1)q.y=0;dot(2,sa*(.4+.6*sn(t*2+q.ph))*fade,W/2+((q.x+sn(t*.3+q.ph)*.01)*W-W/2)*zf,H/2+(q.y*H-H/2)*zf,q.s)});
+  /* name made of particles */
+  if(t>=T.nm)for(const q of NP){
+    const p=eio((t-T.nm-q.d)/1.4);if(p<=0)continue;
+    const bx=q.sx+(q.x-q.sx)*p+sn(p*Math.PI)*q.w,by=q.sy+(q.y-q.sy)*p;
+    if(p>=1){
+      const px=bx+q.ox,py=by+q.oy,dx=px-mx,dy=py-my,dd=Math.hypot(dx,dy)+.01;
+      const f=dd<60?(1-dd/60)*900:0;
+      q.vx=(q.vx+(-q.ox*40+dx/dd*f)*dt)*.92;q.vy=(q.vy+(-q.oy*40+dy/dd*f)*dt)*.92;q.ox+=q.vx*dt*4;q.oy+=q.vy*dt*4;
+    }
+    dot(q.c,(.65+.35*sn(t*3+q.ph))*p*fade,bx+q.ox+sn(t*2+q.ph)*.5,by+q.oy+cs(t*2.3+q.ph)*.5,1.5);
+  }
+  g.globalAlpha=1;
+  flush();
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  codeUpdate(t);textUpdate(t,fade);
+}
+addEventListener('resize',layout);
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+addEventListener('pointerleave',()=>{mx=my=-999});
+addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY;t0=0});
+layout();tick();setInterval(tick,500);
+if(document.fonts){document.fonts.load('40px "Ma Shan Zheng"','鲁婧瑶').then(buildName).catch(()=>{});document.fonts.ready.then(buildName)}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
