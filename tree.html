@@ -11,6 +11,8 @@ body{background:#050308;color:#fff;font-family:Georgia,"Songti SC",serif;height:
 .letter h1{font-size:clamp(24px,6.4vw,40px);font-style:italic;font-weight:500;text-shadow:0 0 22px rgba(255,170,205,.8)}
 .letter .to{margin-top:16px;font-size:clamp(14px,4vw,18px);letter-spacing:.3em;color:#ffd9e8}
 .letter p{margin-top:14px;font-size:clamp(12px,3.4vw,15px);line-height:2.1;letter-spacing:.14em;color:rgba(255,235,244,.85)}
+.count{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));text-align:center;font-size:14px;letter-spacing:.3em;color:#ffd9e8;text-shadow:0 0 14px rgba(255,150,200,.8);z-index:2;opacity:0;transition:opacity 1.6s}
+.count.on{opacity:1}
 .hint{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 22px;border:1px solid rgba(255,200,225,.3);border-radius:99px;font-size:13px;letter-spacing:.18em;color:#f3c9dc;background:rgba(20,6,16,.45);font-family:-apple-system,"PingFang SC",sans-serif;z-index:2;white-space:nowrap}
 </style></head><body>
 <canvas id="scene"></canvas>
@@ -20,7 +22,8 @@ body{background:#050308;color:#fff;font-family:Georgia,"Songti SC",serif;height:
 <div class="to" id="toLine"></div>
 <p>圣诞快乐！<br>愿这个冬天，爱与好运<br>在无法预料的未来里，<br>我们平安相见。<br>祝眉目舒展，顺问冬安。</p>
 </div>
-<div class="hint">拖动旋转 · 点一下树顶的星</div>
+<div class="count" id="count"></div>
+<div class="hint">拖动旋转 · 点一下树放烟花</div>
 <script>
 const params=new URLSearchParams(location.search);
 const toName=(params.get('to')||'陈姝慧').slice(0,10);
@@ -49,8 +52,44 @@ for(let i=0;i<N;i++){
 }
 const snow=[];for(let i=0;i<180;i++)snow.push({x:rnd(),y:rnd(),s:0.6+rnd()*1.6,v:0.008+rnd()*0.018,ph:rnd()*6.28});
 let rot=0,vel=0.004,dragging=false,lastX=0,burst=0;
+const fireworks=[];
+function launchFirework(x,y){
+  const cols=['#ff9ec6','#ffc7dd','#ffffff','#ffd98a','#bfe3ff'];
+  const col=cols[(Math.random()*cols.length)|0];
+  for(let i=0;i<90;i++){
+    const a=Math.random()*6.283,sp=1.2+Math.random()*3.6;
+    fireworks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.2,life:1,col,size:1+Math.random()*2});
+  }
+}
+// name particles: sample text pixels offscreen
+let namePts=[];
+function buildName(){
+  const off=document.createElement('canvas');off.width=600;off.height=160;
+  const o=off.getContext('2d');
+  o.font='700 96px Georgia,"Songti SC",serif';o.textAlign='center';o.textBaseline='middle';
+  o.fillStyle='#fff';o.fillText(toName,300,84);
+  const data=o.getImageData(0,0,600,160).data;
+  namePts=[];
+  for(let y=0;y<160;y+=4)for(let x=0;x<600;x+=4){
+    if(data[(y*600+x)*4+3]>120)namePts.push({x:(x-300)/300,y:(y-84)/84,tw:Math.random()*6.28});
+  }
+}
+buildName();
+// countdown to Christmas
+function tickCount(){
+  const now=new Date();let year=now.getFullYear();
+  let target=new Date(year,11,25,0,0,0);
+  if(now>new Date(year,11,26,0,0,0))target=new Date(year+1,11,25,0,0,0);
+  const diff=target-now;
+  const el=document.getElementById('count');
+  if(diff<=0){el.textContent='🎄 圣诞节快乐';return;}
+  const d=Math.floor(diff/864e5),h=Math.floor(diff/36e5)%24,m=Math.floor(diff/6e4)%60,sec=Math.floor(diff/1e3)%60;
+  el.textContent='距离圣诞节 '+d+' 天 '+h+' 时 '+m+' 分 '+sec+' 秒';
+}
+tickCount();setInterval(tickCount,1000);
 cv.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;
-  if(Math.hypot(e.clientX-W/2,e.clientY-H*0.24)<80)burst=1;});
+  if(Math.hypot(e.clientX-W/2,e.clientY-H*0.24)<80){burst=1;launchFirework(W/2,H*0.2);}
+  else launchFirework(e.clientX,e.clientY);});
 addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX;lastX=e.clientX;rot+=dx*0.008;vel=dx*0.0006;});
 addEventListener('pointerup',()=>dragging=false);
 const T0=performance.now();
@@ -65,7 +104,7 @@ function draw(now){
   const groundY=topY+treeH+14;
   // phases: 0-1.2 gift glow, 1.2-3 spiral, 3-4.6 disc, 4.6-7 form tree, 7+ ribbon & letter
   const form=ease((el-4.6)/2.4);
-  if(el>8.2)document.getElementById('letter').classList.add('on');
+  if(el>8.2){document.getElementById('letter').classList.add('on');document.getElementById('count').classList.add('on');}
   // snow
   ctx.fillStyle='rgba(255,235,245,.85)';
   for(const s of snow){s.y+=s.v/60;if(s.y>1)s.y=0;
@@ -143,6 +182,27 @@ function draw(now){
     }
     ctx.stroke();ctx.restore();
   }
+  // name spelled in particles under the tree
+  if(el>8.6){
+    const na=ease((el-8.6)/1.8);
+    const nx=cx,ny=groundY+H*0.085,nw=Math.min(W*0.62,340),nh=nw*0.27;
+    ctx.fillStyle='#ffd9e8';
+    for(const p of namePts){
+      ctx.globalAlpha=na*(0.55+0.45*Math.sin(now/420+p.tw));
+      ctx.beginPath();ctx.arc(nx+p.x*nw/2,ny+p.y*nh/2,1.5,0,6.29);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+  // fireworks
+  for(let i=fireworks.length-1;i>=0;i--){
+    const f=fireworks[i];
+    f.x+=f.vx;f.y+=f.vy;f.vy+=0.045;f.vx*=0.985;f.life-=0.012;
+    if(f.life<=0){fireworks.splice(i,1);continue;}
+    ctx.globalAlpha=Math.max(0,f.life);
+    ctx.fillStyle=f.col;
+    ctx.beginPath();ctx.arc(f.x,f.y,f.size,0,6.29);ctx.fill();
+  }
+  ctx.globalAlpha=1;
   // star on top (instead of heart)
   if(form>0.6){
     const sx=cx,sy=topY-16,R=(24+burst*44)*(1+0.09*Math.sin(now/480))*ease((form-0.6)/0.4);
