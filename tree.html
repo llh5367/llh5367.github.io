@@ -3,135 +3,157 @@
 <title>Merry Christmas</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:radial-gradient(120% 90% at 50% 0%,#12325e 0%,#081a36 45%,#030b1c 100%);color:#eef4ff;font-family:Georgia,"Songti SC",serif;height:100dvh;overflow:hidden}
+body{background:#050308;color:#fff;font-family:Georgia,"Songti SC",serif;height:100dvh;overflow:hidden}
 #scene{position:fixed;inset:0;touch-action:none}
-.top{position:fixed;top:0;left:0;right:0;text-align:center;padding-top:7dvh;pointer-events:none;z-index:2}
-.top h1{font-size:clamp(30px,8vw,52px);font-style:italic;font-weight:500;letter-spacing:.04em;text-shadow:0 0 24px rgba(140,190,255,.65)}
-.top .for{margin-top:14px;font-size:clamp(15px,4.4vw,20px);letter-spacing:.42em;color:#cfe2ff;text-shadow:0 0 14px rgba(140,190,255,.8)}
-.top .line{width:150px;height:1px;margin:16px auto 0;background:linear-gradient(90deg,transparent,#d8b96a,transparent)}
-.bottom{position:fixed;left:0;right:0;bottom:0;padding:0 20px calc(22px + env(safe-area-inset-bottom));z-index:2;text-align:center}
-.hint{display:inline-block;padding:10px 22px;border:1px solid rgba(190,215,255,.28);border-radius:99px;font-size:13px;letter-spacing:.18em;color:#b9cdf0;background:rgba(6,18,40,.45);font-family:-apple-system,"PingFang SC",sans-serif}
-.make{margin-top:14px;display:flex;gap:10px;justify-content:center;font-family:-apple-system,"PingFang SC",sans-serif}
-.make input{background:rgba(10,26,54,.75);border:1px solid rgba(190,215,255,.3);border-radius:99px;color:#fff;padding:12px 18px;font-size:15px;outline:none;width:min(46vw,200px);text-align:center}
-.make button{background:#d8b96a;border:0;border-radius:99px;padding:12px 22px;font-size:15px;font-weight:700;color:#231a05}
-#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#eef4ff;color:#081a36;padding:9px 20px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;z-index:5;font-family:-apple-system,"PingFang SC",sans-serif}
-#toast.on{opacity:1}
+.code{position:fixed;top:26px;left:22px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.9;color:rgba(255,220,235,.55);z-index:2;white-space:pre}
+.letter{position:fixed;top:15dvh;right:7vw;text-align:left;z-index:2;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
+.letter.on{opacity:1}
+.letter h1{font-size:clamp(24px,6.4vw,40px);font-style:italic;font-weight:500;text-shadow:0 0 22px rgba(255,170,205,.8)}
+.letter .to{margin-top:16px;font-size:clamp(14px,4vw,18px);letter-spacing:.3em;color:#ffd9e8}
+.letter p{margin-top:14px;font-size:clamp(12px,3.4vw,15px);line-height:2.1;letter-spacing:.14em;color:rgba(255,235,244,.85)}
+.hint{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 22px;border:1px solid rgba(255,200,225,.3);border-radius:99px;font-size:13px;letter-spacing:.18em;color:#f3c9dc;background:rgba(20,6,16,.45);font-family:-apple-system,"PingFang SC",sans-serif;z-index:2;white-space:nowrap}
 </style></head><body>
 <canvas id="scene"></canvas>
-<div class="top"><h1>Merry Christmas</h1><div class="line"></div><div class="for" id="forName"></div></div>
-<div class="bottom">
-<div class="hint">拖动旋转 · 点一下树顶的星</div>
-
+<div class="code" id="code"></div>
+<div class="letter" id="letter">
+<h1>Merry Christmas</h1>
+<div class="to" id="toLine"></div>
+<p>圣诞快乐！<br>愿这个冬天，爱与好运<br>在无法预料的未来里，<br>我们平安相见。<br>祝眉目舒展，顺问冬安。</p>
 </div>
-<div id="toast">专属链接已复制</div>
+<div class="hint">拖动旋转 · 点一下树顶的星</div>
 <script>
 const params=new URLSearchParams(location.search);
-const toName=(params.get('to')||'').slice(0,10);
-document.getElementById('forName').textContent=toName?('给 '+toName):'';
-document.title=toName?('Merry Christmas, '+toName):'Merry Christmas';
+const toName=(params.get('to')||'陈姝慧').slice(0,10);
+document.getElementById('toLine').textContent='TO：'+toName;
+document.title='Merry Christmas, '+toName;
+const codeLines=['noel.js','','// Christmas Eve','const tree = new Pine();','const light = gift.open();','await light.spiral();','const dust = light.scatter();','tree.formFrom(dust);'];
+const codeEl=document.getElementById('code');
+let ci=0;const codeTimer=setInterval(()=>{codeEl.textContent=codeLines.slice(0,++ci).join('\n');if(ci>=codeLines.length)clearInterval(codeTimer);},650);
 const cv=document.getElementById('scene'),ctx=cv.getContext('2d');
-let W,H,DPR;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=document.documentElement.clientWidth;H=document.documentElement.clientHeight;cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+let W,H;
+function resize(){const DPR=Math.min(devicePixelRatio||1,2);W=document.documentElement.clientWidth;H=document.documentElement.clientHeight;cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
 resize();addEventListener('resize',resize);
-// seed from name so every person's tree is unique
 function hash(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
-let seed=hash(toName||'沐');
+let seed=hash(toName);
 function rnd(){seed=Math.imul(seed^seed>>>15,2246822519);seed^=seed>>>13;return (seed>>>0)/4294967296}
-const COLORS=['#bfe3ff','#8fc7ff','#e8f5ff','#ffd98a','#f7c873','#9fe8d8'];
-const pts=[];
-const LAYERS=26;
-for(let i=0;i<2600;i++){
-  const t=Math.pow(rnd(),0.82);            // 0 top -> 1 bottom
-  const ang=rnd()*Math.PI*2 + t*9;         // spiral
-  const r=(0.06+0.94*t)*(0.82+rnd()*0.3);
-  pts.push({t,ang,r,size:0.7+rnd()*1.9,col:COLORS[(rnd()*COLORS.length)|0],tw:rnd()*Math.PI*2});
+// tree particles: each has a disc position (start) and tree position (end)
+const N=4200,pts=[];
+for(let i=0;i<N;i++){
+  const t=Math.pow(rnd(),0.85);
+  pts.push({
+    t, ang:rnd()*Math.PI*2+t*10, r:(0.04+0.96*t)*(0.8+rnd()*0.35),
+    discAng:rnd()*Math.PI*2, discR:Math.sqrt(rnd()),
+    size:0.6+rnd()*1.7, tw:rnd()*6.28,
+    hue:rnd()
+  });
 }
-const orns=[];
-for(let i=0;i<90;i++){
-  const t=0.12+rnd()*0.85,ang=rnd()*Math.PI*2+t*9;
-  orns.push({t,ang,r:(0.06+0.94*t)*1.02,size:3.5+rnd()*5.5,gold:rnd()>0.45});
-}
-const snow=[];
-for(let i=0;i<220;i++)snow.push({x:rnd(),y:rnd(),s:0.6+rnd()*1.8,v:0.008+rnd()*0.02,ph:rnd()*6.28});
-let rot=0,vel=0.0035,dragging=false,lastX=0,zoom=1,zoomT=1,burst=0;
+const snow=[];for(let i=0;i<180;i++)snow.push({x:rnd(),y:rnd(),s:0.6+rnd()*1.6,v:0.008+rnd()*0.018,ph:rnd()*6.28});
+let rot=0,vel=0.004,dragging=false,lastX=0,burst=0;
 cv.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;
-  const cx=W/2,cy=H*0.30;
-  if(Math.hypot(e.clientX-cx,e.clientY-cy)<70)burst=1;});
+  if(Math.hypot(e.clientX-W/2,e.clientY-H*0.24)<80)burst=1;});
 addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX;lastX=e.clientX;rot+=dx*0.008;vel=dx*0.0006;});
 addEventListener('pointerup',()=>dragging=false);
-cv.addEventListener('wheel',e=>{zoomT=Math.max(0.75,Math.min(1.5,zoomT-e.deltaY*0.001))},{passive:true});
-let pinch=0;
-cv.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)zoomT=Math.max(0.75,Math.min(1.5,zoomT+(d-pinch)*0.004));pinch=d;}},{passive:true});
-cv.addEventListener('touchend',()=>pinch=0);
-function project(p,cx,topY,treeH,maxR){
-  const a=p.ang+rot;
-  const x=cx+Math.cos(a)*p.r*maxR;
-  const y=topY+p.t*treeH+Math.sin(a)*p.r*10;
-  const depth=(Math.sin(a)+1)/2;
-  return{x,y,depth};
-}
+const T0=performance.now();
+function ease(x){return x<0?0:x>1?1:1-Math.pow(1-x,3)}
 function draw(now){
   if(document.documentElement.clientWidth!==W||document.documentElement.clientHeight!==H)resize();
   ctx.clearRect(0,0,W,H);
-  if(!dragging){rot+=vel;vel+=(0.0035-vel)*0.02;}
-  zoom+=(zoomT-zoom)*0.08;
-  burst*=0.965;
-  const cx=W/2,topY=H*0.29,treeH=H*0.44*zoom,maxR=Math.min(W*0.36,260)*zoom;
+  const el=(now-T0)/1000;
+  if(!dragging){rot+=vel;vel+=(0.004-vel)*0.02;}
+  burst*=0.96;
+  const cx=W/2,topY=H*0.24,treeH=H*0.52,maxR=Math.min(W*0.38,280);
+  const groundY=topY+treeH+14;
+  // phases: 0-1.2 gift glow, 1.2-3 spiral, 3-4.6 disc, 4.6-7 form tree, 7+ ribbon & letter
+  const form=ease((el-4.6)/2.4);
+  if(el>8.2)document.getElementById('letter').classList.add('on');
   // snow
-  ctx.fillStyle='rgba(220,238,255,.8)';
-  for(const s of snow){
-    s.y+=s.v/60;if(s.y>1)s.y=0;
-    const x=(s.x+Math.sin(now/1600+s.ph)*0.006)*W,y=s.y*H;
-    ctx.globalAlpha=0.25+0.55*Math.abs(Math.sin(now/900+s.ph));
-    ctx.beginPath();ctx.arc(x,y,s.s,0,6.29);ctx.fill();
-  }
+  ctx.fillStyle='rgba(255,235,245,.85)';
+  for(const s of snow){s.y+=s.v/60;if(s.y>1)s.y=0;
+    ctx.globalAlpha=0.2+0.5*Math.abs(Math.sin(now/1000+s.ph));
+    ctx.beginPath();ctx.arc((s.x+Math.sin(now/1700+s.ph)*0.006)*W,s.y*H,s.s,0,6.29);ctx.fill();}
   ctx.globalAlpha=1;
+  // gift glow at start
+  if(el<3.2){
+    const a=el<1.2?el/1.2:Math.max(0,1-(el-1.2)/2);
+    const gx=cx,gy=groundY-30,R=60+el*40;
+    const g=ctx.createRadialGradient(gx,gy,0,gx,gy,R*2.2);
+    g.addColorStop(0,'rgba(255,240,248,'+(0.95*a)+')');g.addColorStop(0.3,'rgba(255,160,205,'+(0.55*a)+')');g.addColorStop(1,'rgba(255,120,190,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,R*2.2,0,6.29);ctx.fill();
+    // gift box
+    ctx.save();ctx.translate(gx,gy);ctx.globalAlpha=a;
+    ctx.fillStyle='#f6c9dc';ctx.fillRect(-22,-16,44,34);
+    ctx.fillStyle='#e58bb4';ctx.fillRect(-25,-24,50,10);
+    ctx.fillStyle='#fff0f6';ctx.fillRect(-4,-24,8,42);
+    ctx.restore();ctx.globalAlpha=1;
+  }
+  // spiral light trail
+  if(el>1.2&&el<5.4){
+    const p=ease((el-1.2)/2.6);
+    ctx.save();ctx.strokeStyle='rgba(255,190,220,.85)';ctx.lineWidth=1.6;
+    ctx.shadowColor='rgba(255,140,200,.9)';ctx.shadowBlur=12;
+    ctx.beginPath();
+    const turns=3.2,steps=140;
+    for(let i=0;i<=steps*p;i++){
+      const f=i/steps,a=f*turns*6.28+rot*2,r=maxR*(0.15+0.85*f);
+      const x=cx+Math.cos(a)*r,y=groundY-30-f*treeH*0.55+Math.sin(a)*r*0.16;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.stroke();ctx.restore();
+  }
   // ground glow
-  const gy=topY+treeH+16;
-  const g=ctx.createRadialGradient(cx,gy,10,cx,gy,maxR*1.5);
-  g.addColorStop(0,'rgba(120,190,255,.5)');g.addColorStop(1,'rgba(120,190,255,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,gy,maxR*1.5,26,0,0,6.29);ctx.fill();
-  // tree points sorted back to front
-  const drawn=pts.map(p=>({p,...project(p,cx,topY,treeH,maxR)})).sort((a,b)=>a.depth-b.depth);
+  const gg=ctx.createRadialGradient(cx,groundY,8,cx,groundY,maxR*1.55);
+  gg.addColorStop(0,'rgba(255,170,210,.42)');gg.addColorStop(1,'rgba(255,170,210,0)');
+  ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(cx,groundY,maxR*1.55,24,0,0,6.29);ctx.fill();
+  // particles
+  const discA=ease((el-2.8)/1.6);
+  const drawn=[];
+  for(const p of pts){
+    // disc position
+    const da=p.discAng+rot*0.7;
+    const dx=cx+Math.cos(da)*p.discR*maxR*1.25;
+    const dy=groundY-6+Math.sin(da)*p.discR*26;
+    // tree position
+    const a=p.ang+rot;
+    const tx=cx+Math.cos(a)*p.r*maxR;
+    const ty=topY+p.t*treeH+Math.sin(a)*p.r*9;
+    const depth=(Math.sin(a)+1)/2;
+    const x=dx+(tx-dx)*form, y=dy+(ty-dy)*form;
+    drawn.push({p,x,y,depth});
+  }
+  drawn.sort((a,b)=>a.depth-b.depth);
   for(const d of drawn){
-    const tw=0.55+0.45*Math.sin(now/420+d.p.tw);
-    ctx.globalAlpha=(0.25+0.75*d.depth)*tw;
-    ctx.fillStyle=d.p.col;
-    const s=d.p.size*(0.6+d.depth*0.8);
-    ctx.beginPath();ctx.arc(d.x,d.y,s,0,6.29);ctx.fill();
+    const tw=0.55+0.45*Math.sin(now/380+d.p.tw);
+    ctx.globalAlpha=discA*(0.22+0.78*d.depth)*tw;
+    ctx.fillStyle=d.p.hue>0.82?'#ffffff':(d.p.hue>0.45?'#ffc7dd':'#ff9ec6');
+    ctx.beginPath();ctx.arc(d.x,d.y,d.p.size*(0.6+d.depth*0.85),0,6.29);ctx.fill();
   }
   ctx.globalAlpha=1;
-  // ornaments
-  for(const o of orns){
-    const d=project(o,cx,topY,treeH,maxR);
-    if(d.depth<0.35)continue;
-    const r=o.size*(0.6+d.depth*0.7);
-    const og=ctx.createRadialGradient(d.x-r*0.35,d.y-r*0.35,r*0.1,d.x,d.y,r);
-    if(o.gold){og.addColorStop(0,'#ffe9b0');og.addColorStop(0.55,'#d8a83e');og.addColorStop(1,'#7a5510');}
-    else{og.addColorStop(0,'#cfeeff');og.addColorStop(0.55,'#3e7ea6');og.addColorStop(1,'#123a52');}
-    ctx.fillStyle=og;ctx.beginPath();ctx.arc(d.x,d.y,r,0,6.29);ctx.fill();
+  // spiral ribbon around tree
+  if(form>0.85){
+    const rp=ease((el-7)/2.2);
+    ctx.save();ctx.strokeStyle='rgba(255,215,235,.95)';ctx.lineWidth=2.4;
+    ctx.shadowColor='rgba(255,150,205,1)';ctx.shadowBlur=16;
+    ctx.beginPath();
+    const steps=220;
+    for(let i=0;i<=steps*rp;i++){
+      const f=i/steps,t=1-f; // bottom to top
+      const a=t*10+rot+2.2,r=(0.04+0.96*t)*maxR*1.03;
+      const x=cx+Math.cos(a)*r,y=topY+t*treeH+Math.sin(a)*r*0.05;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.stroke();ctx.restore();
   }
-  // name written in lights across the tree
-  if(toName){
-    ctx.save();
-    ctx.font='600 '+Math.min(54,W*0.13)+'px Georgia,"Songti SC",serif';
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    const ny=topY+treeH*0.58;
-    ctx.shadowColor='rgba(255,205,110,.95)';ctx.shadowBlur=22+burst*30;
-    ctx.fillStyle='rgba(255,236,190,'+(0.88+0.12*Math.sin(now/600))+')';
-    ctx.fillText(toName,cx,ny);
-    ctx.restore();
+  // star on top (instead of heart)
+  if(form>0.6){
+    const sx=cx,sy=topY-16,R=(24+burst*44)*(1+0.09*Math.sin(now/480))*ease((form-0.6)/0.4);
+    ctx.save();ctx.translate(sx,sy);
+    const sg=ctx.createRadialGradient(0,0,0,0,0,R*2.8);
+    sg.addColorStop(0,'rgba(255,255,255,.95)');sg.addColorStop(0.25,'rgba(255,180,220,.55)');sg.addColorStop(1,'rgba(255,140,200,0)');
+    ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,R*2.8,0,6.29);ctx.fill();
+    ctx.fillStyle='#fff7fb';ctx.beginPath();
+    for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5;const rr=i%2?R*0.45:R;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}
+    ctx.closePath();ctx.fill();ctx.restore();
   }
-  // star
-  const sx=cx,sy=topY-14,R=(26+burst*46)*(1+0.08*Math.sin(now/500));
-  ctx.save();ctx.translate(sx,sy);
-  const sg=ctx.createRadialGradient(0,0,0,0,0,R*2.6);
-  sg.addColorStop(0,'rgba(255,255,255,.95)');sg.addColorStop(0.25,'rgba(170,220,255,.55)');sg.addColorStop(1,'rgba(170,220,255,0)');
-  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,R*2.6,0,6.29);ctx.fill();
-  ctx.fillStyle='#fff';
-  ctx.beginPath();
-  for(let i=0;i<8;i++){const a=i*Math.PI/4+now/4000;const rr=i%2?R*0.22:R;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}
-  ctx.closePath();ctx.fill();ctx.restore();
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
