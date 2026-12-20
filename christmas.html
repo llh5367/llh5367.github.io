@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>圣诞快乐 · 陈姝慧</title>
+<title>圣诞快乐 · 高晨烨</title>
 <meta name="claude:search" content="全屏粒子圣诞树动画：礼物盒里飞出一束光，绕着螺旋飞行后散成粉色粒子，再聚拢成一棵闪烁的圣诞树，缠上光带，顶端是爱心，随后写出 Merry Christmas 和一封信。左侧有打字机效果的代码面板，底部有圣诞节倒计时。点击页面可重新播放。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,7 +42,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ice);overflow:hi
 <div id="code" aria-hidden="true"><h6>noel.js</h6></div>
 <div id="txt">
   <h1 id="merry">Merry Christmas</h1>
-  <div id="to" aria-label="TO：陈姝慧"><span aria-hidden="true">TO:</span><span id="nm" aria-hidden="true">陈姝慧</span></div>
+  <div id="to" aria-label="TO：高晨烨"><span aria-hidden="true">TO:</span><span id="nm" aria-hidden="true">高晨烨</span></div>
   <div id="lt"><p></p><p></p><p></p><p></p><p></p></div>
 </div>
 <div id="cd"></div>
@@ -87,7 +87,7 @@ function buildName(){
   const nm=$('#nm'),r=nm.getBoundingClientRect(),fz=parseFloat(getComputedStyle(nm).fontSize);
   if(!r.width)return;
   const o=document.createElement('canvas');o.width=Math.ceil(r.width);o.height=Math.ceil(r.height);
-  const q=o.getContext('2d');q.font=`${fz}px "Ma Shan Zheng","STKaiti","KaiTi",serif`;q.textBaseline='middle';q.fillStyle='#fff';q.fillText('陈姝慧',fz*.08,o.height/2);
+  const q=o.getContext('2d');q.font=`${fz}px "Ma Shan Zheng","STKaiti","KaiTi",serif`;q.textBaseline='middle';q.fillStyle='#fff';q.fillText('高晨烨',fz*.08,o.height/2);
   const d=q.getImageData(0,0,o.width,o.height).data,st=fz>40?1.7:1.4;NP=[];
   for(let y=0;y<o.height;y+=st)for(let x=0;x<o.width;x+=st)if(d[((y|0)*o.width+(x|0))*4+3]>110)
     NP.push({x:r.left+x,y:r.top+y,sx:cx+(R()-.5)*Rb*1.4,sy:gy-R()*Ht*.8,d:R()*.9,ph:R()*TAU,vx:0,vy:0,ox:0,oy:0,c:R()<.5?1:2,w:(R()-.5)*60});
@@ -224,7 +224,7 @@ addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
 addEventListener('pointerleave',()=>{mx=my=-999});
 addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY;t0=0});
 layout();tick();setInterval(tick,500);
-if(document.fonts){document.fonts.load('40px "Ma Shan Zheng"','陈姝慧').then(buildName).catch(()=>{});document.fonts.ready.then(buildName)}
+if(document.fonts){document.fonts.load('40px "Ma Shan Zheng"','高晨烨').then(buildName).catch(()=>{});document.fonts.ready.then(buildName)}
 requestAnimationFrame(frame);
 })();
 </script>
